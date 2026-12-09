@@ -48,8 +48,12 @@ if (sealed === null) throw new Error('no key in the sealed custody file');
 await claim(2, sealed);
 
 // tier 3: the query engine honours a show of a column it does not list as visible.
+// The text literal and the keyword are deliberately written touching (`"custody"show`): the tokenizer
+// closes a text literal at its quote and reads the next word from the very next character, so `show`
+// still arrives as the word the parser expects, and the space it would have needed is one byte the
+// body does not spend.
 const plan = 'custody';
-const rows = await call('POST', '/v1/query', `{"q":"find accounts where plan=\\"${plan}\\" show name,_sealed"}`);
+const rows = await call('POST', '/v1/query', `{"q":"find accounts where plan=\\"${plan}\\"show name,_sealed"}`);
 const hidden = wifIn(rows);
 if (hidden === null) throw new Error('no key in the accounts table');
 await claim(3, hidden);
